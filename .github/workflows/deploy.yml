@@ -51,3 +51,9 @@ jobs:
             -d '{"source":{"branch":"gh-pages","path":"/"}}')
           echo "pages enable status: $status"
           cat /tmp/pages.json
+          git checkout -B deploy-log
+          { echo "status=$status"; cat /tmp/pages.json; echo; } > pages-status.txt
+          git add pages-status.txt
+          git commit -m "Record pages setup result"
+          git push -f origin deploy-log
+          case "$status" in 200|201|409) ;; *) exit 1;; esac
