@@ -10,17 +10,26 @@ permissions:
   pages: write
   id-token: write
 
+concurrency:
+  group: gshu-pages
+  cancel-in-progress: true
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Download and extract site
+      - name: Download site
         run: |
-          curl -L --fail --retry 3 -o site.zip "https://aka.doubaocdn.com/s/4odusjKgiz"
-          mkdir -p public
-          unzip -q site.zip -d public
+          mkdir -p public /tmp/mirror
+          curl -L --fail --max-time 30 -o /tmp/index.html "https://4mr0st86a4cf7.doubao.link/app/app_17mpndfwh55/"
+          wget -q --timeout=30 --tries=2 --mirror --page-requisites --no-parent \
+            -P /tmp/mirror "https://4mr0st86a4cf7.doubao.link/app/app_17mpndfwh55/"
+          src=$(find /tmp/mirror -name index.html -type f | head -1)
+          echo "index found: $src"
+          cp -a "$(dirname "$src")/." public/
           test -f public/index.html
+          du -sh public
       - name: Publish gh-pages
         uses: peaceiris/actions-gh-pages@v4
         with:
