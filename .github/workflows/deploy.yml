@@ -19,15 +19,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Download site
+      - name: Download and extract site
         run: |
-          mkdir -p public /tmp/mirror
-          curl -L --fail --max-time 30 -o /tmp/index.html "https://4mr0st86a4cf7.doubao.link/app/app_17mpndfwh55/"
-          wget -q --timeout=30 --tries=2 --mirror --page-requisites --no-parent \
-            -P /tmp/mirror "https://4mr0st86a4cf7.doubao.link/app/app_17mpndfwh55/"
-          src=$(find /tmp/mirror -name index.html -type f | head -1)
-          echo "index found: $src"
-          cp -a "$(dirname "$src")/." public/
+          for pair in "part1 https://envs.sh/gqaBRaCo.bin" "part2 https://envs.sh/lVZFojix.bin" "part3 https://envs.sh/uxHx6WAg.bin"; do
+            set -- $pair
+            curl -L --fail --retry 5 --retry-all-errors --max-time 300 -o "$1" "$2"
+          done
+          cat part1 part2 part3 > site.zip
+          echo "1f346291bb81ebb1b066302669709acbfb287a766a676d8057759e70e87bed2e  site.zip" | sha256sum -c -
+          mkdir -p public
+          unzip -q site.zip -d public
           test -f public/index.html
           du -sh public
       - name: Publish gh-pages
