@@ -3241,7 +3241,7 @@ document.getElementById('q').addEventListener('keydown',function(e){if(e.key==='
     var list=document.getElementById('wrongList');if(!list)return;
     var empty=document.getElementById('wrongEmpty');
     var qids=Object.keys(progress.wrong).filter(function(q){return getCard(q);});
-    qids.sort(function(a,b){return (progress.wrong[b]||0)-(progress.wrong[a]||0);});
+    qids.sort(function(a,b){return (progress.wrong[a]||0)-(progress.wrong[b]||0);});
     list.innerHTML='';
     qids.forEach(function(qid){
       var art=getCard(qid);if(!art)return;
