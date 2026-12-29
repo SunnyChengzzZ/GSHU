@@ -1,0 +1,37 @@
+name: Patch crops
+
+on:
+  push:
+    paths:
+      - '.github/workflows/patch-crops.yml'
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+      - name: Download updated files
+        run: |
+          set -e
+          curl -fL --retry 3 --max-time 180 -o /tmp/index_fix.html.gz https://envs.sh/5lvAiixF.gz
+          gzip -dc /tmp/index_fix.html.gz > index.html
+          mkdir -p media_textbook media6/q
+          curl -fL --retry 3 --max-time 90 -o media_textbook/tb-p105-e9_a.webp https://envs.sh/2sqx86WY.webp
+          curl -fL --retry 3 --max-time 90 -o media_textbook/tb-p99-e2_a.webp https://envs.sh/Y46Bzoxj.webp
+          curl -fL --retry 3 --max-time 90 -o media_textbook/tb-p251-e2_a.webp https://envs.sh/7495o3XG.webp
+          curl -fL --retry 3 --max-time 90 -o media_textbook/tb-p252-e3_q.webp https://envs.sh/d5bwXZb3.webp
+          curl -fL --retry 3 --max-time 90 -o media_textbook/tb-p296-e1_q.webp https://envs.sh/zjbQKpc0.webp
+          curl -fL --retry 3 --max-time 90 -o media6/q/242.webp https://envs.sh/476FtFj2.webp
+          curl -fL --retry 3 --max-time 90 -o media6/q/130.webp https://envs.sh/mFuzKw3j.webp
+          curl -fL --retry 3 --max-time 90 -o media6/q/379.webp https://envs.sh/r0kdmF03.webp
+          curl -fL --retry 3 --max-time 90 -o media6/q/322.webp https://envs.sh/XldT4ZyD.webp
+      - name: Deploy updates to gh-pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./
+          publish_branch: gh-pages
