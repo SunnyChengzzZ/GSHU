@@ -1,59 +1,14 @@
 name: Deploy GSHU site to GitHub Pages
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pages: write
-  id-token: write
-
-concurrency:
-  group: gshu-pages
-  cancel-in-progress: true
+  contents: read
 
 jobs:
-  deploy:
+  notice:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: Download and extract site
-        run: |
-          for pair in "part1 https://envs.sh/gqaBRaCo.bin" "part2 https://envs.sh/lVZFojix.bin" "part3 https://envs.sh/uxHx6WAg.bin"; do
-            set -- $pair
-            curl -L --fail --retry 5 --retry-all-errors --max-time 300 -o "$1" "$2"
-          done
-          cat part1 part2 part3 > site.zip
-          echo "1f346291bb81ebb1b066302669709acbfb287a766a676d8057759e70e87bed2e  site.zip" | sha256sum -c -
-          mkdir -p public
-          unzip -q site.zip -d public
-          test -f public/index.html
-          du -sh public
-      - name: Publish gh-pages
-        uses: peaceiris/actions-gh-pages@v4
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./public
-          publish_branch: gh-pages
-          user_name: github-actions[bot]
-          user_email: github-actions[bot]@users.noreply.github.com
-      - name: Enable GitHub Pages
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          status=$(curl -s -o /tmp/pages.json -w "%{http_code}" -X POST \
-            -H "Authorization: Bearer $GH_TOKEN" \
-            -H "Accept: application/vnd.github+json" \
-            -H "X-GitHub-Api-Version: 2022-11-28" \
-            "https://api.github.com/repos/${{ github.repository }}/pages" \
-            -d '{"source":{"branch":"gh-pages","path":"/"}}')
-          echo "pages enable status: $status"
-          cat /tmp/pages.json
-          git checkout -B deploy-log
-          { echo "status=$status"; cat /tmp/pages.json; echo; } > pages-status.txt
-          git add pages-status.txt
-          git commit -m "Record pages setup result"
-          git push -f origin deploy-log
-          case "$status" in 200|201|409) ;; *) exit 1;; esac
+      - name: Legacy snapshot workflow disabled
+        run: echo "GSHU site content is maintained directly on the gh-pages branch."
