@@ -16,20 +16,20 @@ jobs:
         run: |
           set -e
           mkdir -p /tmp/parts /tmp/out
-          curl -fL --retry 3 --max-time 300 -o /tmp/parts/00 https://envs.sh/blF3mpKw.bin
-          curl -fL --retry 3 --max-time 300 -o /tmp/parts/01 https://envs.sh/U5JN95DT.bin
-          curl -fL --retry 3 --max-time 300 -o /tmp/parts/02 https://envs.sh/Mwx7J27s.bin
-          curl -fL --retry 3 --max-time 300 -o /tmp/parts/03 https://envs.sh/oorodcYH.bin
-          curl -fL --retry 3 --max-time 300 -o /tmp/parts/04 https://envs.sh/a61nqrNk.bin
-          curl -fL --retry 3 --max-time 300 -o /tmp/parts/05 https://envs.sh/nGonSwhb.bin
-          curl -fL --retry 3 --max-time 300 -o /tmp/parts/06 https://envs.sh/9Sdv4zq7.bin
-          curl -fL --retry 3 --max-time 300 -o /tmp/parts/07 https://envs.sh/6G4ntDnh.bin
-          curl -fL --retry 3 --max-time 300 -o /tmp/parts/08 https://envs.sh/HUVW0naj.bin
-          curl -fL --retry 3 --max-time 300 -o /tmp/parts/09 https://envs.sh/PLq30VFh.bin
-          curl -fL --retry 3 --max-time 300 -o /tmp/parts/10 https://envs.sh/8iqI6bzG.bin
-          curl -fL --retry 3 --max-time 300 -o /tmp/parts/11 https://envs.sh/wGPx9uT6.bin
-          curl -fL --retry 3 --max-time 300 -o /tmp/parts/12 https://envs.sh/4aQJLQYW.bin
-          curl -fL --retry 3 --max-time 300 -o /tmp/parts/13 https://envs.sh/M6M35t20.bin
+          curl -fL --retry 3 --max-time 300 -o /tmp/parts/00 https://envs.sh/O0HPl5QR.bin
+          curl -fL --retry 3 --max-time 300 -o /tmp/parts/01 https://envs.sh/fa12v9b5.bin
+          curl -fL --retry 3 --max-time 300 -o /tmp/parts/02 https://envs.sh/bYGe9WpN.bin
+          curl -fL --retry 3 --max-time 300 -o /tmp/parts/03 https://envs.sh/S1npjMht.bin
+          curl -fL --retry 3 --max-time 300 -o /tmp/parts/04 https://envs.sh/ZvLX7JzE.bin
+          curl -fL --retry 3 --max-time 300 -o /tmp/parts/05 https://envs.sh/3AjuBuNq.bin
+          curl -fL --retry 3 --max-time 300 -o /tmp/parts/06 https://envs.sh/9UyxK8Sz.bin
+          curl -fL --retry 3 --max-time 300 -o /tmp/parts/07 https://envs.sh/4TYY6EQu.bin
+          curl -fL --retry 3 --max-time 300 -o /tmp/parts/08 https://envs.sh/2FS2ZpGq.bin
+          curl -fL --retry 3 --max-time 300 -o /tmp/parts/09 https://envs.sh/qG4s24K7.bin
+          curl -fL --retry 3 --max-time 300 -o /tmp/parts/10 https://envs.sh/Wlv9r8U9.bin
+          curl -fL --retry 3 --max-time 300 -o /tmp/parts/11 https://envs.sh/L92K6P9k.bin
+          curl -fL --retry 3 --max-time 300 -o /tmp/parts/12 https://envs.sh/6DvZkG6O.bin
+          curl -fL --retry 3 --max-time 300 -o /tmp/parts/13 https://envs.sh/Rdy5KpSd.bin
           cat /tmp/parts/* | tar -xzf - -C /tmp/out
           ls -l /tmp/out/index.html /tmp/out/sw.js || true
       - name: Deploy update to gh-pages
