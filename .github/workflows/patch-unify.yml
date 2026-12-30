@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - '.github/workflows/patch-unify.yml'
+  workflow_dispatch:
 permissions:
   contents: write
 
@@ -11,28 +12,28 @@ jobs:
   patch:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: gh-pages
-      - name: Download updated files
+      - name: Download and extract full site
         run: |
           set -e
-          curl -fL --retry 3 --max-time 180 -o /tmp/index_unify.html.gz https://envs.sh/Fneu9sJ9.gz
-          gzip -dc /tmp/index_unify.html.gz > index.html
-          mkdir -p media_textbook media6/q
-          curl -fL --retry 3 --max-time 90 -o media_textbook/tb-p105-e9_a.webp https://envs.sh/2sqx86WY.webp
-          curl -fL --retry 3 --max-time 90 -o media_textbook/tb-p99-e2_a.webp https://envs.sh/Y46Bzoxj.webp
-          curl -fL --retry 3 --max-time 90 -o media_textbook/tb-p251-e2_a.webp https://envs.sh/7495o3XG.webp
-          curl -fL --retry 3 --max-time 90 -o media_textbook/tb-p252-e3_q.webp https://envs.sh/d5bwXZb3.webp
-          curl -fL --retry 3 --max-time 90 -o media_textbook/tb-p296-e1_q.webp https://envs.sh/zjbQKpc0.webp
-          curl -fL --retry 3 --max-time 90 -o media6/q/242.webp https://envs.sh/476FtFj2.webp
-          curl -fL --retry 3 --max-time 90 -o media6/q/130.webp https://envs.sh/mFuzKw3j.webp
-          curl -fL --retry 3 --max-time 90 -o media6/q/379.webp https://envs.sh/r0kdmF03.webp
-          curl -fL --retry 3 --max-time 90 -o media6/q/322.webp https://envs.sh/XldT4ZyD.webp
+          mkdir -p /tmp/parts /tmp/out
+          curl -fL --retry 3 --max-time 300 -o /tmp/parts/00 https://envs.sh/RAjtODd6.bin
+          curl -fL --retry 3 --max-time 300 -o /tmp/parts/01 https://envs.sh/q5VrSyuy.bin
+          curl -fL --retry 3 --max-time 300 -o /tmp/parts/02 https://envs.sh/H4CLQc24.bin
+          curl -fL --retry 3 --max-time 300 -o /tmp/parts/03 https://envs.sh/tSG7ve5Y.bin
+          curl -fL --retry 3 --max-time 300 -o /tmp/parts/04 https://envs.sh/tVgcALMK.bin
+          curl -fL --retry 3 --max-time 300 -o /tmp/parts/05 https://envs.sh/RP7OvcMI.bin
+          curl -fL --retry 3 --max-time 300 -o /tmp/parts/06 https://envs.sh/iG1Di3UZ.bin
+          curl -fL --retry 3 --max-time 300 -o /tmp/parts/07 https://envs.sh/M7CQmell.bin
+          curl -fL --retry 3 --max-time 300 -o /tmp/parts/08 https://envs.sh/5aNZlbRQ.bin
+          curl -fL --retry 3 --max-time 300 -o /tmp/parts/09 https://envs.sh/l6YNRxMT.bin
+          curl -fL --retry 3 --max-time 300 -o /tmp/parts/10 https://envs.sh/Rf3MeM4m.bin
+          curl -fL --retry 3 --max-time 300 -o /tmp/parts/11 https://envs.sh/sxOUDKOi.bin
+          curl -fL --retry 3 --max-time 300 -o /tmp/parts/12 https://envs.sh/bjcFdctO.bin
+          cat /tmp/parts/* | tar -xzf - -C /tmp/out
+          ls -l /tmp/out/index.html
       - name: Deploy update to gh-pages
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./
+          publish_dir: /tmp/out
           publish_branch: gh-pages
-# restore fixed images
