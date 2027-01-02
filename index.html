@@ -3413,10 +3413,10 @@ document.getElementById('q').addEventListener('keydown',function(e){if(e.key==='
     queueNoteSave(qid,ta.value,ta);
   });
   /* ===== 多设备云同步（随机同步码作为密钥，答题记录自动合并） ===== */
-  var SYNC_STORE='gaoshu_sync_key_v1';
+  var SYNC_STORE='gaoshu_sync_key_v2';
   var SYNC_API='https://api.restful-api.dev/objects';
   var syncKey='';
-  try{syncKey=localStorage.getItem(SYNC_STORE)||'';}catch(err){}
+  try{localStorage.removeItem('gaoshu_sync_key_v1');syncKey=localStorage.getItem(SYNC_STORE)||'';}catch(err){}
   var syncTimer=null,syncBusy=false;
   function setSyncMsg(t,cls){var el=document.getElementById('syncMsg');if(el){el.textContent=t||'';el.className='sync-msg'+(cls?' '+cls:'');}}
   function renderSyncUI(){
@@ -3485,7 +3485,15 @@ document.getElementById('q').addEventListener('keydown',function(e){if(e.key==='
         if(!silent)setSyncMsg('已是最新（'+progressCounts()+'）','ok');
         return true;
       })
-      .catch(function(e){if(!silent)setSyncMsg('拉取失败：'+e.message,'err');return false;})
+      .catch(function(e){
+        if(e.message==='同步码不存在'){
+          syncKey='';try{localStorage.removeItem(SYNC_STORE);}catch(err){}
+          renderSyncUI();setSyncMsg('云端同步记录已清空，本机已解绑，可点「开启云同步」重新开始','');
+          return false;
+        }
+        if(!silent)setSyncMsg('拉取失败：'+e.message,'err');
+        return false;
+      })
       .finally(function(){syncBusy=false;});
   }
   function cloudCreate(){
