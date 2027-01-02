@@ -3659,7 +3659,7 @@ document.getElementById('q').addEventListener('keydown',function(e){if(e.key==='
     syncBusy=true;setSyncMsg('正在开启云同步…','');
     syncKey=genSyncKey();try{localStorage.setItem(SYNC_STORE,syncKey);}catch(err){}
     if(!LOCAL_TS){LOCAL_TS=Date.now();try{localStorage.setItem(LOCAL_TS_KEY,String(LOCAL_TS));}catch(err){}}
-    renderSyncUI();syncBusy=false;
+    renderSyncUI();syncBusy=false;setSyncMsg('同步码已生成，正在上传本机记录…','');
     cloudPush(true).then(function(ok){
       if(ok)setSyncMsg('云同步已开启！把同步码复制到另一台设备并绑定即可（'+progressCounts()+'）','ok');
       else setSyncMsg('同步码已生成，但上传失败，请检查网络后点「立即同步」','err');
@@ -3682,15 +3682,10 @@ document.getElementById('q').addEventListener('keydown',function(e){if(e.key==='
         }
         try{localStorage.setItem(SYNC_STORE,syncKey);}catch(err){}
         var cloudTs=Number(d.updatedAt)||0;
-        if(cloudTs>LOCAL_TS||(cloudTs===LOCAL_TS&&cloudTs>0)){
-          applySnapshot(d);LOCAL_TS=cloudTs;try{localStorage.setItem(LOCAL_TS_KEY,String(LOCAL_TS));}catch(err){}
-          renderSyncUI();
-          setSyncMsg('绑定成功！已载入云端记录（'+progressCounts()+'）','ok');
-          syncBusy=false;return true;
-        }
-        renderSyncUI();saveLocalOnly();
-        setSyncMsg('绑定成功！本机记录较新，正在更新到云端（'+progressCounts()+'）','ok');
-        syncBusy=false;return cloudPush(true);
+        applySnapshot(d);LOCAL_TS=cloudTs;try{localStorage.setItem(LOCAL_TS_KEY,String(LOCAL_TS));}catch(err){}
+        renderSyncUI();
+        setSyncMsg('绑定成功！已载入云端记录（'+progressCounts()+'）','ok');
+        syncBusy=false;return true;
       })
       .catch(function(e){
         syncKey=oldKey;
