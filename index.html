@@ -3270,12 +3270,15 @@ document.getElementById('q').addEventListener('keydown',function(e){if(e.key==='
 
   /* ===== 答题反馈（回答正确 / 回答错误）+ 错题集（localStorage 持久化） ===== */
   var STORE_KEY='gaoshu_wb_progress_v1';
+  var LOCAL_TS_KEY='gaoshu_progress_ts_v1';
+  var LOCAL_TS=0;
   var progress={mastered:{},wrong:{},notes:{}};
   try{
     var raw=localStorage.getItem(STORE_KEY);
     if(raw){var obj=JSON.parse(raw);if(obj&&typeof obj==='object'){progress.mastered=obj.mastered||{};progress.wrong=obj.wrong||{};progress.notes=obj.notes||{};}}
+    LOCAL_TS=Number(localStorage.getItem(LOCAL_TS_KEY))||0;
   }catch(err){}
-  function saveProgress(){try{localStorage.setItem(STORE_KEY,JSON.stringify(progress));}catch(err){} schedulePush();}
+  function saveProgress(){try{localStorage.setItem(STORE_KEY,JSON.stringify(progress));}catch(err){} LOCAL_TS=Date.now();try{localStorage.setItem(LOCAL_TS_KEY,String(LOCAL_TS));}catch(err){} schedulePush();}
   function escHtml(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function allCards(qid){return document.querySelectorAll('[data-qid="'+qid+'"]');}
   function getCard(qid){var l=allCards(qid);if(!l.length)return null;for(var i=0;i<l.length;i++){if(l[i].querySelector('.ans-panel'))return l[i];}return l[0];}
@@ -3445,11 +3448,18 @@ document.getElementById('q').addEventListener('keydown',function(e){if(e.key==='
   }
   function saveLocalOnly(){try{localStorage.setItem(STORE_KEY,JSON.stringify(progress));}catch(err){}}
   function schedulePush(){if(!syncKey)return;clearTimeout(syncTimer);syncTimer=setTimeout(function(){cloudPush(false);},700);}
+  function snapshot(ts){return {mastered:progress.mastered,wrong:progress.wrong,notes:progress.notes,updatedAt:ts};}
+  function applySnapshot(d){
+    d=d||{};
+    progress.mastered=d.mastered||{};progress.wrong=d.wrong||{};progress.notes=d.notes||{};
+    saveLocalOnly();syncFeedback();
+  }
   function cloudPush(silent){
     if(!syncKey)return Promise.resolve(false);
     if(syncBusy){schedulePush();return Promise.resolve(false);}
     syncBusy=true;var btn=document.getElementById('syncNow');if(btn){btn.disabled=true;btn.textContent='同步中…';}
-    var body={name:'gaoshu-progress',data:{mastered:progress.mastered,wrong:progress.wrong,notes:progress.notes,updatedAt:Date.now()}};
+    var ts=LOCAL_TS||Date.now();
+    var body={name:'gaoshu-progress',data:snapshot(ts)};
     return fetch(SYNC_API+'/'+encodeURIComponent(syncKey),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
       .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
       .then(function(){if(!silent)setSyncMsg('已同步到云端（'+progressCounts()+'）','ok');return true;})
@@ -3462,10 +3472,17 @@ document.getElementById('q').addEventListener('keydown',function(e){if(e.key==='
     return fetch(SYNC_API+'/'+encodeURIComponent(syncKey),{headers:{'Accept':'application/json'},cache:'no-store'})
       .then(function(r){if(!r.ok)throw new Error(r.status===404?'同步码不存在':'HTTP '+r.status);return r.json();})
       .then(function(j){
-        var changed=mergeProgress((j&&j.data)||{});
-        saveLocalOnly();if(changed)syncFeedback();
-        if(!silent)setSyncMsg('已从云端拉取（'+progressCounts()+'）','ok');
-        if(changed){syncBusy=false;return cloudPush(true);}
+        var d=(j&&j.data)||{};var cloudTs=Number(d.updatedAt)||0;
+        if(cloudTs>LOCAL_TS||(cloudTs===LOCAL_TS&&cloudTs>0)){
+          applySnapshot(d);LOCAL_TS=cloudTs;try{localStorage.setItem(LOCAL_TS_KEY,String(LOCAL_TS));}catch(err){}
+          if(!silent)setSyncMsg('已从云端同步（'+progressCounts()+'）','ok');
+          return true;
+        }
+        if(LOCAL_TS>cloudTs||cloudTs===0){
+          syncBusy=false;
+          return cloudPush(true).then(function(ok){if(!silent)setSyncMsg('已把本机记录同步到云端（'+progressCounts()+'）','ok');return ok;});
+        }
+        if(!silent)setSyncMsg('已是最新（'+progressCounts()+'）','ok');
         return true;
       })
       .catch(function(e){if(!silent)setSyncMsg('拉取失败：'+e.message,'err');return false;})
@@ -3474,11 +3491,12 @@ document.getElementById('q').addEventListener('keydown',function(e){if(e.key==='
   function cloudCreate(){
     if(syncBusy)return;
     syncBusy=true;setSyncMsg('正在创建云同步…','');
-    fetch(SYNC_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'gaoshu-progress',data:{mastered:progress.mastered,wrong:progress.wrong,notes:progress.notes,updatedAt:Date.now()}})})
+    fetch(SYNC_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'gaoshu-progress',data:snapshot(LOCAL_TS||Date.now())})})
       .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
       .then(function(j){
         if(!j||!j.id)throw new Error('未返回同步码');
         syncKey=j.id;try{localStorage.setItem(SYNC_STORE,syncKey);}catch(err){}
+        if(!LOCAL_TS){LOCAL_TS=Date.now();try{localStorage.setItem(LOCAL_TS_KEY,String(LOCAL_TS));}catch(err){}}
         renderSyncUI();setSyncMsg('云同步已开启！把同步码复制到另一台设备并绑定即可（'+progressCounts()+'）','ok');
       })
       .catch(function(e){setSyncMsg('开启失败：'+e.message,'err');})
@@ -3492,11 +3510,17 @@ document.getElementById('q').addEventListener('keydown',function(e){if(e.key==='
     fetch(SYNC_API+'/'+encodeURIComponent(key),{headers:{'Accept':'application/json'},cache:'no-store'})
       .then(function(r){if(!r.ok)throw new Error(r.status===404?'同步码不存在，请核对后重试':'HTTP '+r.status);return r.json();})
       .then(function(j){
-        mergeProgress((j&&j.data)||{});
+        var d=(j&&j.data)||{};var cloudTs=Number(d.updatedAt)||0;
         syncKey=key;try{localStorage.setItem(SYNC_STORE,syncKey);}catch(err){}
-        saveLocalOnly();renderSyncUI();syncFeedback();
-        setSyncMsg('绑定成功！已合并云端与本机记录（'+progressCounts()+'）','ok');
-        syncBusy=false;return cloudPush(true).then(function(){return cloudPull(true);});
+        if(cloudTs>LOCAL_TS||(cloudTs===LOCAL_TS&&cloudTs>0)){
+          applySnapshot(d);LOCAL_TS=cloudTs;try{localStorage.setItem(LOCAL_TS_KEY,String(LOCAL_TS));}catch(err){}
+          renderSyncUI();
+          setSyncMsg('绑定成功！已载入云端记录（'+progressCounts()+'）','ok');
+          syncBusy=false;return true;
+        }
+        renderSyncUI();saveLocalOnly();
+        setSyncMsg('绑定成功！已用本机记录更新云端（'+progressCounts()+'）','ok');
+        syncBusy=false;return cloudPush(true);
       })
       .catch(function(e){setSyncMsg('绑定失败：'+e.message,'err');})
       .finally(function(){syncBusy=false;});
