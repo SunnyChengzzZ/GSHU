@@ -306,6 +306,8 @@ html[data-theme="dark"] .side li.k-link a{color:#9aa7b8!important}
 .card.last-hit{outline:3px solid #3b82f6!important;outline-offset:3px;box-shadow:0 0 0 8px rgba(59,130,246,.18)!important;transition:outline-color .2s,box-shadow .2s}
 html[data-theme="dark"] .last-jump{background:#1b222d!important;color:#9fc0ff!important;border-color:#3c5070!important;box-shadow:0 4px 16px rgba(0,0,0,.35)!important}
 html[data-theme="dark"] .last-jump small{color:#9aa7b8!important}
+@media(min-width:701px) and (max-width:1024px){.last-jump{left:18px;bottom:20px;max-width:min(340px,calc(100vw - 110px));padding:9px 15px}.last-jump b{font-size:13.5px}.last-jump small{max-width:260px}}
+@media(min-width:1025px){.last-jump{left:auto;right:72px;bottom:18px;max-width:350px;padding:9px 16px}}
 @media(max-width:700px){.last-jump{left:10px;bottom:14px;max-width:calc(100vw - 78px);padding:7px 11px;gap:6px}.last-jump b{font-size:12.5px}.last-jump small{max-width:calc(100vw - 150px);font-size:10.5px}}
 /* ===== 我有话想说 ===== */
 .fb-btn.note{background:#eef4ff;color:#2457b5;border-color:#b9cdf0}
@@ -3744,10 +3746,38 @@ document.getElementById('q').addEventListener('keydown',function(e){if(e.key==='
     if(t.length>24)t=t.slice(0,24)+'…';
     return t;
   }
+  function inferLastFromProgress(){
+    var best=null,bestTs=-1;
+    function consider(qid,ts,view){
+      if(!qid)return;
+      var card=findCardByQid(qid,view||'');
+      if(!card)return;
+      ts=Number(ts)||0;
+      if(ts>=bestTs){
+        var v=card.closest('.view');
+        best={qid:qid,view:v?v.id:(view||'view750'),ref:card.getAttribute('data-ref')||card.getAttribute('data-qtitle')||'',ts:ts};
+        bestTs=ts;
+      }
+    }
+    Object.keys(progress.mastered||{}).forEach(function(q){consider(q,progress.mastered[q],'');});
+    Object.keys(progress.wrong||{}).forEach(function(q){consider(q,progress.wrong[q],'');});
+    Object.keys(progress.notes||{}).forEach(function(q){
+      var n=progress.notes[q];if(!n)return;
+      consider(q,(n&&typeof n==='object')?(n.updatedAt||n.ts):0,(n&&n.view)||'');
+    });
+    return best;
+  }
   function updateLastJump(){
     var btn=document.getElementById('lastQuestion'),refEl=document.getElementById('lastQuestionRef');
     if(!btn)return;
     var card=lastInfo&&lastInfo.qid?findCardByQid(lastInfo.qid,lastInfo.view):null;
+    if(!card){
+      var inferred=inferLastFromProgress();
+      if(inferred){
+        lastInfo=inferred;card=findCardByQid(lastInfo.qid,lastInfo.view);
+        try{localStorage.setItem(LAST_Q_KEY,JSON.stringify(lastInfo));}catch(err){}
+      }
+    }
     if(!card){btn.setAttribute('hidden','');return;}
     btn.removeAttribute('hidden');
     if(refEl)refEl.textContent=shortLastRef(lastInfo.ref||card.getAttribute('data-ref')||card.getAttribute('data-qtitle')||'');
@@ -3785,6 +3815,11 @@ document.getElementById('q').addEventListener('keydown',function(e){if(e.key==='
   },true);
   document.addEventListener('click',function(e){
     if(!e.target.closest)return;
+    var card=e.target.closest('.view .card[data-qid]');
+    if(card&&!card.closest('#viewWrong')&&!card.closest('#viewNotes')){
+      var cv=card.closest('.view');
+      recordLast(card.getAttribute('data-qid'),cv?cv.id:'',card.getAttribute('data-ref')||'');
+    }
     var wa=e.target.closest('[data-wrong-act]');
     if(wa){
       var wq=wa.getAttribute('data-qid');
