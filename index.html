@@ -287,6 +287,19 @@ html[data-theme="dark"] .k-title{color:#9fc0ff!important}
 html[data-theme="dark"] .k-toggle{background:#223049!important;color:#dfe7f2!important;border-color:#3c5070!important}
 html[data-theme="dark"] .k-body{background:#fff!important}
 html[data-theme="dark"] .side li.k-link a{color:#9aa7b8!important}
+/* ===== 上次做题定位按钮 ===== */
+.last-jump{position:fixed;left:16px;bottom:18px;z-index:30;display:flex;align-items:center;gap:8px;max-width:min(320px,calc(100vw - 92px));padding:8px 13px;border-radius:999px;border:1px solid #b9cdf0;background:#fff;color:var(--brand);box-shadow:0 3px 12px rgba(20,40,80,.16);cursor:pointer;text-align:left;line-height:1.3}
+.last-jump:hover{border-color:var(--brand);filter:brightness(.99)}
+.last-jump[hidden]{display:none}
+.last-jump .lj-arrow{font-size:17px;line-height:1;flex:0 0 auto}
+.last-jump .lj-text{min-width:0;display:flex;flex-direction:column}
+.last-jump b{font-size:13px;white-space:nowrap}
+.last-jump small{display:block;font-size:11px;color:var(--sub);max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.card.last-hit{outline:3px solid #3b82f6!important;outline-offset:3px;box-shadow:0 0 0 8px rgba(59,130,246,.18)!important;transition:outline-color .2s,box-shadow .2s}
+html[data-theme="dark"] .last-jump{background:#1b222d!important;color:#9fc0ff!important;border-color:#3c5070!important;box-shadow:0 4px 16px rgba(0,0,0,.35)!important}
+html[data-theme="dark"] .last-jump small{color:#9aa7b8!important}
+@media(max-width:700px){.last-jump{left:10px;bottom:14px;max-width:calc(100vw - 78px);padding:7px 11px;gap:6px}.last-jump b{font-size:12.5px}.last-jump small{max-width:calc(100vw - 150px);font-size:10.5px}}
+
 
 </style><link rel="stylesheet" href="assets/katex/katex.min.css">
 <script defer src="assets/katex/katex.min.js"></script>
@@ -3190,6 +3203,7 @@ x+C,&amp;-1\le x\le 1,\\[4pt]
 </div>
 <div id="viewWrong" class="view"><div class="page-head"><h1>错题集</h1><p>错题默认显示<b>题目</b>和章节 / 来源，答案默认隐藏。每道错题都可以写下「有什么想说的」，记下错在哪里、下次要注意什么；点「查看答案」展开解析，弄懂后点「✓ 回答正确」会标记已掌握并移出错题集。</p><div class="wrong-head-actions"><span class="wrong-stat" id="wrongStat">错题 0 道</span><span class="wrong-stat" id="masteredStat">已掌握 0 道</span><button id="clearWrong" class="fb-btn bad" type="button">清空错题集</button></div></div><div class="sync-box" id="syncBox"><div class="sync-head"><strong>多设备同步</strong><span class="sync-dot" id="syncDot"></span><span class="sync-state" id="syncState">未开启：点「开启云同步」，换设备后输入同步码即可看到同样的错题与已掌握记录</span></div><div class="sync-row" id="syncBindRow"><input id="syncInput" type="text" autocomplete="off" spellcheck="false" placeholder="输入另一台设备显示的同步码"><button id="syncBind" class="fb-btn ghost" type="button">绑定并同步</button><button id="syncCreate" class="fb-btn ok" type="button">开启云同步</button></div><div class="sync-row" id="syncOnRow" hidden><span class="sync-code-label">同步码：</span><code id="syncCode"></code><button id="syncCopy" class="fb-btn ghost" type="button">复制同步码</button><button id="syncNow" class="fb-btn ghost" type="button">立即同步</button><button id="syncUnbind" class="fb-btn bad" type="button">解绑本机</button></div><div class="sync-msg" id="syncMsg"></div></div><div id="wrongEmpty" class="wrong-empty">还没有错题，去「精选750题」「复习提纲」「练习册」或「模拟题」做题吧～</div><div id="wrongList" class="wrong-list"></div></div>
 <div id="lightbox" class="lightbox" hidden role="dialog" aria-modal="true"><div class="lightbox-bar"><span id="lightboxTitle"></span><button id="lightboxClose" type="button">关闭 ×</button></div><div class="lightbox-body"><img id="lightboxImg" src="media_workbook/q/ch1_1.webp" alt=""></div></div>
+<button id="lastQuestion" class="last-jump" type="button" hidden><span class="lj-arrow">↩</span><span class="lj-text"><b>上次做题</b><small id="lastQuestionRef"></small></span></button>
 <button class="toTop" type="button" title="回到顶部">↑</button>
 <script>
 document.addEventListener('click',function(e){
@@ -3216,13 +3230,13 @@ document.getElementById('q').addEventListener('keydown',function(e){if(e.key==='
   var sub=document.getElementById('brandSub');
   var tools=document.querySelector('.tools');
   var subtitles={view750:'精选750题 · 宋浩 · 点“显示答案”查看解析',viewOutline:'理工B1 · 期末复习提纲',viewWorkbook:'练习册 · 基础题与提高题',viewMock:'模拟题（一）（二）（三）· 逐题答案',viewWrong:'错题集 · 默认显示题目，答案先隐藏'};
-  function switchView(id){
+  function switchView(id,keepScroll){
     document.querySelectorAll('.view').forEach(function(v){v.classList.toggle('active',v.id===id);});
     tabs.forEach(function(t){t.classList.toggle('active',t.getAttribute('data-view')===id);});
     if(sub&&subtitles[id])sub.textContent=subtitles[id];
     if(tools)tools.style.display=(id==='view750')?'flex':'none';
     if(id==='viewWrong')renderWrong();
-    window.scrollTo({top:0,behavior:'auto'});
+    if(!keepScroll)window.scrollTo({top:0,behavior:'auto'});
   }
   document.querySelectorAll('.toggle-ans').forEach(function(b){if(!b.getAttribute('data-label'))b.setAttribute('data-label',b.textContent.trim());});
   tabs.forEach(function(t){t.addEventListener('click',function(){switchView(t.getAttribute('data-view'));});});
@@ -3557,6 +3571,79 @@ document.getElementById('q').addEventListener('keydown',function(e){if(e.key==='
   if(syncKey)cloudPull(true);
   setInterval(function(){if(syncKey&&!syncBusy&&document.visibilityState==='visible')cloudPull(true);},20000);
   document.addEventListener('visibilitychange',function(){if(!document.hidden&&syncKey&&!syncBusy)cloudPull(true);});
+
+  /* ===== 上次做题定位 ===== */
+  var LAST_Q_KEY='gaoshu_last_question_v1';
+  var lastInfo=null;
+  try{lastInfo=JSON.parse(localStorage.getItem(LAST_Q_KEY)||'null');}catch(err){lastInfo=null;}
+  function findCardByQid(qid,viewId){
+    if(!qid)return null;
+    var list=[],i,c;
+    if(viewId&&viewId!=='viewWrong'){
+      var root=document.getElementById(viewId);
+      if(root)list=root.querySelectorAll('[data-qid="'+qid+'"]');
+      for(i=0;i<list.length;i++){c=list[i];if(c.closest('#viewWrong'))continue;if(c.querySelector('.ans-panel')||c.querySelector('.ans'))return c;}
+      if(list.length)return list[0];
+    }
+    list=document.querySelectorAll('[data-qid="'+qid+'"]');
+    for(i=0;i<list.length;i++){c=list[i];if(c.closest('#viewWrong')||c.classList.contains('wrong-item'))continue;if(c.querySelector('.ans-panel')||c.querySelector('.ans'))return c;}
+    return null;
+  }
+  function shortLastRef(t){
+    t=String(t||'').replace(/\s+/g,' ').trim();
+    if(t.length>24)t=t.slice(0,24)+'…';
+    return t;
+  }
+  function updateLastJump(){
+    var btn=document.getElementById('lastQuestion'),refEl=document.getElementById('lastQuestionRef');
+    if(!btn)return;
+    var card=lastInfo&&lastInfo.qid?findCardByQid(lastInfo.qid,lastInfo.view):null;
+    if(!card){btn.setAttribute('hidden','');return;}
+    btn.removeAttribute('hidden');
+    if(refEl)refEl.textContent=shortLastRef(lastInfo.ref||card.getAttribute('data-ref')||card.getAttribute('data-qtitle')||'');
+  }
+  function recordLast(qid,viewId,ref){
+    if(!qid)return;
+    var card=findCardByQid(qid,viewId);
+    if(!card)return;
+    var v=card.closest('.view');
+    lastInfo={qid:qid,view:v?v.id:(viewId&&viewId!=='viewWrong'?viewId:'view750'),ref:ref||card.getAttribute('data-ref')||card.getAttribute('data-qtitle')||'',ts:Date.now()};
+    try{localStorage.setItem(LAST_Q_KEY,JSON.stringify(lastInfo));}catch(err){}
+    updateLastJump();
+  }
+  function jumpLastQuestion(){
+    if(!lastInfo||!lastInfo.qid)return;
+    var card=findCardByQid(lastInfo.qid,lastInfo.view);
+    if(!card){updateLastJump();return;}
+    var v=card.closest('.view'),vid=v?v.id:lastInfo.view;
+    if(!vid||vid==='viewWrong'||!document.getElementById(vid))vid=lastInfo.view||'view750';
+    if(vid&&vid!=='viewWrong'&&document.getElementById(vid))switchView(vid,true);
+    setTimeout(function(){
+      card.scrollIntoView({behavior:'smooth',block:'center'});
+      card.classList.add('last-hit');
+      setTimeout(function(){card.classList.remove('last-hit');},2800);
+    },80);
+  }
+  document.addEventListener('click',function(e){
+    if(!e.target.closest)return;
+    var t=e.target.closest('.fb-btn[data-fb],.toggle-ans,.card .btn[aria-controls]');
+    if(!t)return;
+    var c=t.closest('.card');
+    if(!c)return;
+    var v=c.closest('.view');
+    recordLast(c.getAttribute('data-qid'),v?v.id:'',c.getAttribute('data-ref')||'');
+  },true);
+  document.addEventListener('click',function(e){
+    if(!e.target.closest)return;
+    var wa=e.target.closest('[data-wrong-act]');
+    if(wa){
+      var wq=wa.getAttribute('data-qid');
+      var keep=(lastInfo&&lastInfo.qid===wq)?lastInfo.view:'';
+      recordLast(wq,keep,'');
+    }
+    if(e.target.closest('#lastQuestion'))jumpLastQuestion();
+  },true);
+  updateLastJump();
 })();
 
 </script>
